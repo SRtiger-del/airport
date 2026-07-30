@@ -1,0 +1,3653 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flughafen Live-Abflug & Plan-Manager</title>
+ 
+<style>
+:root{
+  --bg:#f4f9ff;
+  --card:#fff;
+  --soft:#eaf4ff;
+  --line:#d8e7f5;
+  --text:#102033;
+  --muted:#60758a;
+  --blue:#0ea5e9;
+  --green:#16a34a;
+  --amber:#f59e0b;
+  --red:#dc2626;
+  --violet:#7c3aed;
+  --shadow:0 14px 36px rgba(14,79,120,.11);
+  --radius:22px;
+}
+ 
+*{
+  box-sizing:border-box;
+}
+ 
+body{
+  margin:0;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+  color:var(--text);
+  background:linear-gradient(135deg,#eef8ff,#fff 38%,#eef2ff);
+  min-height:100vh;
+}
+ 
+button,
+input,
+select,
+textarea{
+  font:inherit;
+}
+ 
+button{
+  cursor:pointer;
+  border:0;
+}
+ 
+.hidden{
+  display:none!important;
+}
+ 
+.small{
+  font-size:12px;
+}
+ 
+.muted{
+  color:var(--muted);
+}
+ 
+.mono{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+ 
+.app{
+  display:grid;
+  grid-template-columns:280px 1fr;
+  min-height:100vh;
+}
+ 
+.sidebar{
+  background:rgba(255,255,255,.86);
+  backdrop-filter:blur(14px);
+  border-right:1px solid var(--line);
+  padding:22px;
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow:auto;
+}
+ 
+.brand{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  margin-bottom:22px;
+}
+ 
+.logo{
+  width:48px;
+  height:48px;
+  border-radius:18px;
+  background:linear-gradient(135deg,var(--blue),#6366f1);
+  display:grid;
+  place-items:center;
+  color:white;
+  font-size:26px;
+  box-shadow:var(--shadow);
+}
+ 
+.brand h1{
+  font-size:19px;
+  margin:0;
+}
+ 
+.brand p{
+  margin:2px 0 0;
+}
+ 
+.nav{
+  display:grid;
+  gap:8px;
+}
+ 
+.nav button{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-align:left;
+  padding:13px 14px;
+  border-radius:16px;
+  background:transparent;
+  color:#2c4258;
+}
+ 
+.nav button:hover{
+  background:var(--soft);
+}
+ 
+.nav button.active{
+  background:var(--blue);
+  color:white;
+  box-shadow:0 8px 18px rgba(14,165,233,.24);
+}
+ 
+.main{
+  padding:26px;
+  overflow:hidden;
+}
+ 
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:22px;
+}
+ 
+.title h2{
+  font-size:34px;
+  margin:0 0 6px;
+}
+ 
+.pill{
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
+  padding:7px 12px;
+  border-radius:999px;
+  background:#e0f2fe;
+  color:#0369a1;
+  font-weight:700;
+  font-size:13px;
+}
+ 
+.loginbox{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+ 
+.grid{
+  display:grid;
+  gap:16px;
+}
+ 
+.cols2{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+ 
+.cols3{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+ 
+.cols4{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+ 
+.card{
+  background:rgba(255,255,255,.93);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+  border-radius:var(--radius);
+  padding:18px;
+}
+ 
+.card h3{
+  margin:0 0 12px;
+  font-size:22px;
+}
+ 
+.stat{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+ 
+.stat strong{
+  font-size:30px;
+}
+ 
+.btn{
+  border-radius:15px;
+  padding:10px 13px;
+  background:#eef6ff;
+  color:#075985;
+  font-weight:800;
+}
+ 
+.btn.primary{
+  background:var(--blue);
+  color:#fff;
+}
+ 
+.btn.green{
+  background:var(--green);
+  color:#fff;
+}
+ 
+.btn.red{
+  background:#fee2e2;
+  color:#991b1b;
+}
+ 
+.btn.amber{
+  background:#fef3c7;
+  color:#92400e;
+}
+ 
+.btn.violet{
+  background:#ede9fe;
+  color:#5b21b6;
+}
+ 
+.btn.gray{
+  background:#f1f5f9;
+  color:#334155;
+}
+ 
+.btn.full{
+  width:100%;
+}
+ 
+.input,
+.select,
+.textarea{
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:10px 12px;
+  background:#fff;
+  color:var(--text);
+  outline:none;
+}
+ 
+.textarea{
+  min-height:105px;
+  resize:vertical;
+}
+ 
+.formgrid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+ 
+.wide{
+  grid-column:1/-1;
+}
+ 
+.label{
+  display:grid;
+  gap:6px;
+  font-weight:800;
+}
+ 
+.label span{
+  font-size:13px;
+  color:#40566c;
+}
+ 
+.row{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+ 
+.space{
+  height:14px;
+}
+ 
+.section{
+  display:none;
+}
+ 
+.section.active{
+  display:block;
+}
+ 
+.table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  overflow:hidden;
+  border-radius:18px;
+  border:1px solid var(--line);
+  background:white;
+}
+ 
+.table th{
+  background:#102033;
+  color:#fff;
+  text-align:left;
+  font-size:13px;
+  padding:12px;
+}
+ 
+.table td{
+  padding:10px;
+  border-top:1px solid var(--line);
+  vertical-align:middle;
+}
+ 
+.table tr:hover td{
+  background:#f8fbff;
+}
+ 
+.status{
+  display:inline-flex;
+  border-radius:999px;
+  padding:5px 9px;
+  font-size:12px;
+  font-weight:900;
+  border:1px solid;
+}
+ 
+.st-ok{
+  background:#dcfce7;
+  color:#166534;
+  border-color:#bbf7d0;
+}
+ 
+.st-board{
+  background:#dbeafe;
+  color:#1d4ed8;
+  border-color:#bfdbfe;
+}
+ 
+.st-del{
+  background:#fef3c7;
+  color:#92400e;
+  border-color:#fde68a;
+}
+ 
+.st-cancel{
+  background:#fee2e2;
+  color:#991b1b;
+  border-color:#fecaca;
+}
+ 
+.st-gate{
+  background:#ffedd5;
+  color:#9a3412;
+  border-color:#fed7aa;
+}
+ 
+.st-closed{
+  background:#e2e8f0;
+  color:#334155;
+  border-color:#cbd5e1;
+}
+ 
+.notice{
+  padding:13px;
+  border-radius:16px;
+  background:#fff7ed;
+  border:1px solid #fed7aa;
+  color:#9a3412;
+}
+ 
+.oknotice{
+  padding:13px;
+  border-radius:16px;
+  background:#ecfdf5;
+  border:1px solid #bbf7d0;
+  color:#166534;
+}
+ 
+.danger{
+  padding:13px;
+  border-radius:16px;
+  background:#fef2f2;
+  border:1px solid #fecaca;
+  color:#991b1b;
+}
+ 
+.tabs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+ 
+.chip{
+  padding:8px 11px;
+  border-radius:999px;
+  background:#f1f5f9;
+  color:#334155;
+  font-weight:800;
+}
+ 
+.chip.on{
+  background:var(--blue);
+  color:white;
+}
+ 
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.45);
+  display:none;
+  place-items:center;
+  padding:20px;
+  z-index:10;
+}
+ 
+.modal.show{
+  display:grid;
+}
+ 
+.modalbox{
+  background:white;
+  border-radius:28px;
+  box-shadow:0 30px 70px rgba(0,0,0,.22);
+  max-width:1100px;
+  width:100%;
+  max-height:90vh;
+  overflow:auto;
+  padding:22px;
+}
+ 
+.flightimg{
+  width:80px;
+  height:54px;
+  object-fit:cover;
+  border-radius:12px;
+  background:#e2e8f0;
+}
+ 
+.hero{
+  border-radius:30px;
+  padding:28px;
+  background:linear-gradient(135deg,#dff3ff,#fff,#eef2ff);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+}
+ 
+.monitor{
+  background:#08111f;
+  color:#e5f6ff;
+  border-radius:24px;
+  padding:18px;
+}
+ 
+.monitor .table{
+  background:#0b1220;
+  border-color:#1e3a5f;
+}
+ 
+.monitor th{
+  background:#0ea5e9;
+}
+ 
+.monitor td{
+  border-color:#1e3a5f;
+}
+ 
+.monitor tr:hover td{
+  background:#111c31;
+}
+ 
+.badge{
+  background:#eef2ff;
+  color:#3730a3;
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:900;
+}
+ 
+@media(max-width:980px){
+  .app{
+    grid-template-columns:1fr;
+  }
+ 
+  .sidebar{
+    position:relative;
+    height:auto;
+  }
+ 
+  .cols2,
+  .cols3,
+  .cols4,
+  .formgrid{
+    grid-template-columns:1fr;
+  }
+ 
+  .topbar{
+    flex-direction:column;
+  }
+ 
+  .table{
+    display:block;
+    overflow:auto;
+  }
+ 
+  .main{
+    padding:16px;
+  }
+ 
+  .title h2{
+    font-size:28px;
+  }
+}
+</style>
+</head>
+ 
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">✈</div>
+      <div>
+        <h1>Airport Manager</h1>
+        <p class="muted small">Live-Abflug, Pläne, Regeln</p>
+      </div>
+    </div>
+ 
+    <div class="nav" id="nav"></div>
+ 
+    <div class="space"></div>
+ 
+    <div class="card">
+      <div class="small muted">Login-Status</div>
+      <strong id="loginState">Öffentliche Ansicht</strong>
+      <div class="space"></div>
+      <button class="btn primary full" id="loginBtn">Login</button>
+      <button class="btn gray full hidden" id="logoutBtn">Logout</button>
+    </div>
+  </aside>
+ 
+  <main class="main">
+    <div class="topbar">
+      <div class="title">
+        <span class="pill">🛫 Helles Flughafen-Informationssystem</span>
+        <h2 id="pageTitle">Startseite</h2>
+        <p class="muted" id="subtitle">Öffentliche Anzeige und geschützter Adminbereich.</p>
+      </div>
+ 
+      <div class="loginbox">
+        <span class="badge" id="activePlanBadge">Kein aktiver Plan</span>
+        <span class="badge" id="clockBadge">--:--:--</span>
+      </div>
+    </div>
+ 
+    <section id="home" class="section active"></section>
+    <section id="airport" class="section"></section>
+    <section id="live" class="section"></section>
+    <section id="plans" class="section"></section>
+    <section id="assistant" class="section"></section>
+    <section id="editor" class="section"></section>
+    <section id="airlines" class="section"></section>
+    <section id="destinations" class="section"></section>
+    <section id="gates" class="section"></section>
+    <section id="scenarios" class="section"></section>
+    <section id="info" class="section"></section>
+    <section id="media" class="section"></section>
+    <section id="monitor" class="section"></section>
+    <section id="settings" class="section"></section>
+  </main>
+</div>
+ 
+<div class="modal" id="modal">
+  <div class="modalbox">
+    <div class="row" style="justify-content:space-between">
+      <h3 id="modalTitle">Dialog</h3>
+      <button class="btn gray" onclick="closeModal()">Schließen</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+ 
+const DAYS = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+ 
+const STATUSES = [
+  'pünktlich',
+  'Boarding',
+  'Letzter Aufruf',
+  'Gate geöffnet',
+  'Gate geschlossen',
+  'verspätet',
+  'Gate geändert',
+  'umgeleitet',
+  'gestrichen',
+  'teilweise gestrichen',
+  'Notfall',
+  'abgeflogen',
+  'Wartet auf Gate'
+];
+ 
+const LS = 'airport_manager_working_v1';
+const DEFAULT_PASSWORD = 'admin';
+const RECOVERY_CODE = '1234';
+ 
+let state;
+let session = { loggedIn:false };
+let tempAssistant = null;
+let liveDay = todayDay();
+let monitorDay = todayDay();
+ 
+const $ = id => document.getElementById(id);
+ 
+function uid(){
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+ 
+function todayDay(){
+  return DAYS[(new Date().getDay() + 6) % 7];
+}
+ 
+function esc(v){
+  return String(v ?? '').replace(/[&<>'"]/g, m => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    "'":'&#39;',
+    '"':'&quot;'
+  }[m]));
+}
+ 
+function clone(x){
+  return JSON.parse(JSON.stringify(x));
+}
+ 
+function parseList(v){
+  return String(v || '')
+    .split(/[,;\n]+/)
+    .map(x => x.trim())
+    .filter(Boolean);
+}
+ 
+function timeToMin(t){
+  const [h,m] = String(t || '00:00').split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+ 
+function addMinutes(t,min){
+  let [h,m] = String(t || '00:00').split(':').map(Number);
+  let d = new Date();
+  d.setHours(h || 0, (m || 0) + min, 0, 0);
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+ 
+function flightNoValid(no){
+  return /^[A-Za-zÄÖÜäöü]{2,}\s?\d{1,5}[A-Za-z]?$/.test(String(no || '').trim());
+}
+ 
+function weightedChoice(weights){
+  const entries = Object.entries(weights || {}).filter(([,v]) => Number(v) > 0);
+ 
+  if(!entries.length){
+    return '';
+  }
+ 
+  let sum = entries.reduce((a,[,v]) => a + Number(v), 0);
+  let r = Math.random() * sum;
+ 
+  for(const [k,v] of entries){
+    r -= Number(v);
+    if(r <= 0){
+      return k;
+    }
+  }
+ 
+  return entries[0][0];
+}
+ 
+function statusClass(s){
+  if(['gestrichen','teilweise gestrichen'].includes(s)){
+    return 'st-cancel';
+  }
+ 
+  if(['verspätet','umgeleitet','Wartet auf Gate'].includes(s)){
+    return 'st-del';
+  }
+ 
+  if(['Gate geändert'].includes(s)){
+    return 'st-gate';
+  }
+ 
+  if(['Boarding','Letzter Aufruf','Gate geöffnet'].includes(s)){
+    return 'st-board';
+  }
+ 
+  if(['Gate geschlossen','abgeflogen'].includes(s)){
+    return 'st-closed';
+  }
+ 
+  return 'st-ok';
+}
+ 
+function downloadFile(name,data,type='application/json'){
+  const blob = new Blob([data], {type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+ 
+  a.href = url;
+  a.download = name;
+  a.click();
+ 
+  URL.revokeObjectURL(url);
+}
+ 
+function setTitle(t,s=''){
+  $('pageTitle').textContent = t;
+  $('subtitle').textContent = s;
+}
+ 
+function openModal(t,b){
+  $('modalTitle').innerHTML = t;
+  $('modalBody').innerHTML = b;
+  $('modal').classList.add('show');
+}
+ 
+function closeModal(){
+  $('modal').classList.remove('show');
+}
+ 
+function printWindow(title,body){
+  const w = window.open('','_blank');
+ 
+  w.document.write(`<!doctype html>
+<html>
+<head>
+<title>${esc(title)}</title>
+<style>
+body{font-family:Arial;padding:28px}
+table{width:100%;border-collapse:collapse}
+td,th{border:1px solid #ddd;padding:8px}
+th{background:#0ea5e9;color:white}
+.box{border:1px solid #ddd;border-radius:12px;padding:14px;margin:10px 0}
+</style>
+</head>
+<body>
+${body}
+<script>window.print()<\/script>
+</body>
+</html>`);
+ 
+  w.document.close();
+}
+ 
+function demoPlan(){
+  const p = {
+    id:uid(),
+    name:'Demo Sommerflugplan',
+    airport:'Demo Airport',
+    publicNote:'Willkommen am Demo Airport. Bitte prüfen Sie Ihre Abflugzeit regelmäßig.',
+    settings:{
+      refreshSeconds:60,
+      hidePastAfterMin:30,
+      showTerminal:true,
+      gateRevealMinutes:90,
+      autoGateUpdate:true
+    },
+    rules:{
+      gateExclusive:true,
+      allowShared:true,
+      minGateBlockMinutes:90
+    },
+    airlines:[],
+    destinations:[],
+    gates:[],
+    infoPages:[],
+    flights:[],
+    scenarios:[]
+  };
+ 
+  p.airlines = ['Lufthansa','Eurowings','Condor','KLM'].map(n => ({
+    id:uid(),
+    name:n,
+    logo:'',
+    info:n + ' Informationen',
+    pageTitle:n,
+    pageText:n + ' Informationen'
+  }));
+ 
+  p.destinations = [
+    {
+      id:uid(),
+      name:'München',
+      days:['Mo','Di','Mi','Do','Fr'],
+      flightsPerDay:4,
+      airlineWeights:{
+        Lufthansa:70,
+        Eurowings:30
+      }
+    },
+    {
+      id:uid(),
+      name:'Hamburg',
+      days:['Mo','Mi','Fr','So'],
+      flightsPerDay:2,
+      airlineWeights:{
+        Eurowings:100
+      }
+    },
+    {
+      id:uid(),
+      name:'Palma de Mallorca',
+      days:['Fr','Sa','So'],
+      flightsPerDay:5,
+      airlineWeights:{
+        Condor:55,
+        Eurowings:45
+      }
+    }
+  ];
+ 
+  p.gates = [
+    ['A1','A','Schengen','Lufthansa'],
+    ['A2','A','Schengen','Lufthansa'],
+    ['B1','B','Standard','Eurowings'],
+    ['C1','C','Charter','Condor'],
+    ['D9','D','Notfall','']
+  ].map(g => ({
+    id:uid(),
+    name:g[0],
+    terminal:g[1],
+    type:g[2],
+    exclusiveAirlines:g[3] ? [g[3]] : [],
+    shared:true,
+    emergencyOnly:g[2] === 'Notfall'
+  }));
+ 
+  p.infoPages = [
+    {
+      id:uid(),
+      title:'Sicherheitskontrolle',
+      text:'Bitte halten Sie Bordkarte und Reisedokumente bereit.',
+      image:'',
+      priority:'normal'
+    },
+    {
+      id:uid(),
+      title:'Gatesituation',
+      text:'Bei Gatewechseln achten Sie bitte auf Anzeigen und Ansagen.',
+      image:'',
+      priority:'hoch'
+    }
+  ];
+ 
+  p.flights = [
+    {
+      id:uid(),
+      time:'06:20',
+      airline:'Lufthansa',
+      flightNo:'LH 2101',
+      destination:'München',
+      gate:'A1',
+      terminal:'A',
+      status:'pünktlich',
+      delay:0,
+      aircraft:'A320',
+      days:['Mo','Di','Mi','Do','Fr'],
+      image:'',
+      infoPageId:p.infoPages[0].id,
+      reason:'',
+      checkin:'04:20',
+      boarding:'05:50',
+      counter:'101',
+      flightInfoItems:[
+        {
+          label:'Hinweis',
+          value:'Dokumente bereithalten'
+        }
+      ]
+    },
+    {
+      id:uid(),
+      time:'07:05',
+      airline:'Eurowings',
+      flightNo:'EW 9044',
+      destination:'Hamburg',
+      gate:'B1',
+      terminal:'B',
+      status:'Boarding',
+      delay:0,
+      aircraft:'A319',
+      days:['Mo','Mi','Fr','So'],
+      image:'',
+      infoPageId:p.infoPages[1].id,
+      reason:'',
+      checkin:'05:05',
+      boarding:'06:35',
+      counter:'204',
+      flightInfoItems:[]
+    },
+    {
+      id:uid(),
+      time:'08:35',
+      airline:'Condor',
+      flightNo:'DE 1512',
+      destination:'Palma de Mallorca',
+      gate:'C1',
+      terminal:'C',
+      status:'verspätet',
+      delay:25,
+      aircraft:'A321',
+      days:['Fr','Sa','So'],
+      image:'',
+      infoPageId:p.infoPages[1].id,
+      reason:'Gatesituation',
+      checkin:'06:35',
+      boarding:'08:05',
+      counter:'310',
+      flightInfoItems:[]
+    }
+  ];
+ 
+  return p;
+}
+ 
+function newState(){
+  const p = demoPlan();
+ 
+  return {
+    password:DEFAULT_PASSWORD,
+    recoveryCode:RECOVERY_CODE,
+    activePlanId:p.id,
+    liveMode:'single',
+    dayPlanMap:Object.fromEntries(DAYS.map(d => [d,p.id])),
+    plans:[p],
+    trash:[],
+    media:[]
+  };
+}
+ 
+function migratePlan(p){
+  p.settings = {
+    refreshSeconds:60,
+    hidePastAfterMin:30,
+    showTerminal:true,
+    gateRevealMinutes:90,
+    autoGateUpdate:true,
+    ...(p.settings || {})
+  };
+ 
+  p.rules = {
+    gateExclusive:true,
+    allowShared:true,
+    minGateBlockMinutes:90,
+    ...(p.rules || {})
+  };
+ 
+  p.airlines = (p.airlines || []).map(a => ({
+    id:a.id || uid(),
+    name:a.name || 'Airline',
+    logo:a.logo || '',
+    info:a.info || '',
+    pageTitle:a.pageTitle || a.name || 'Airline',
+    pageText:a.pageText || a.info || ''
+  }));
+ 
+  p.gates = p.gates || [];
+  p.destinations = p.destinations || [];
+  p.infoPages = p.infoPages || [];
+  p.scenarios = p.scenarios || [];
+ 
+  p.flights = (p.flights || []).map(f => ({
+    id:f.id || uid(),
+    time:f.time || '10:00',
+    airline:f.airline || '',
+    flightNo:f.flightNo || '',
+    destination:f.destination || '',
+    gate:f.gate || '',
+    terminal:f.terminal || '',
+    status:f.status || 'pünktlich',
+    delay:Number(f.delay || 0),
+    aircraft:f.aircraft || '',
+    days:f.days || [todayDay()],
+    image:f.image || '',
+    infoPageId:f.infoPageId || null,
+    reason:f.reason || '',
+    checkin:f.checkin || addMinutes(f.time || '10:00',-120),
+    boarding:f.boarding || addMinutes(f.time || '10:00',-30),
+    counter:f.counter || '',
+    flightInfoItems:f.flightInfoItems || []
+  }));
+}
+ 
+function load(){
+  try{
+    state = JSON.parse(localStorage.getItem(LS)) || newState();
+  }catch(e){
+    state = newState();
+  }
+ 
+  state.plans = state.plans || [];
+ 
+  if(!state.plans.length){
+    state = newState();
+  }
+ 
+  state.liveMode = state.liveMode || 'single';
+  state.trash = state.trash || [];
+  state.media = state.media || [];
+  state.activePlanId = state.activePlanId || state.plans[0].id;
+  state.dayPlanMap = state.dayPlanMap || Object.fromEntries(DAYS.map(d => [d,state.activePlanId]));
+ 
+  state.plans.forEach(migratePlan);
+}
+ 
+function save(){
+  localStorage.setItem(LS, JSON.stringify(state));
+  renderAll();
+}
+ 
+function isAdmin(){
+  return session.loggedIn || localStorage.getItem(LS + '_remember') === 'yes';
+}
+ 
+function activePlan(){
+  return state.plans.find(p => p.id === state.activePlanId) || state.plans[0];
+}
+ 
+function planById(id){
+  return state.plans.find(p => p.id === id);
+}
+ 
+function planForDay(day=todayDay()){
+  if(state.liveMode === 'weekly' && state.dayPlanMap[day]){
+    return planById(state.dayPlanMap[day]) || activePlan();
+  }
+ 
+  return activePlan();
+}
+ 
+function dayFlights(plan,day=todayDay(),includePast=true){
+  let arr = (plan.flights || []).filter(f => (f.days || []).includes(day));
+ 
+  if(!includePast && day === todayDay()){
+    const now = new Date();
+    const nowm = now.getHours() * 60 + now.getMinutes();
+    const hide = Number(plan.settings.hidePastAfterMin || 30);
+ 
+    arr = arr.filter(f =>
+      String(f.status).includes('gestrichen') ||
+      f.status === 'verspätet' ||
+      timeToMin(f.time) + hide >= nowm
+    );
+  }
+ 
+  return arr.sort((a,b) => String(a.time).localeCompare(String(b.time)));
+}
+ 
+function gateVisible(plan,flight,day){
+  if(day !== todayDay()){
+    return true;
+  }
+ 
+  const now = new Date();
+  const nowm = now.getHours() * 60 + now.getMinutes();
+ 
+  return timeToMin(flight.time) - nowm <= Number(plan.settings.gateRevealMinutes || 90);
+}
+ 
+function gateText(plan,flight,day){
+  if(flight.gate && flight.gate !== 'Wartet' && gateVisible(plan,flight,day)){
+    return flight.gate;
+  }
+ 
+  return 'wird später angezeigt';
+}
+ 
+function gateCandidates(plan,airline){
+  return (plan.gates || []).filter(g =>
+    !g.emergencyOnly &&
+    (
+      !plan.rules.gateExclusive ||
+      !(g.exclusiveAirlines || []).length ||
+      (g.exclusiveAirlines || []).includes(airline)
+    )
+  );
+}
+ 
+function assignGate(plan,airline,time,day,skipId=null){
+  const block = Number(plan.rules.minGateBlockMinutes || 90);
+ 
+  const flights = plan.flights.filter(f =>
+    f.id !== skipId &&
+    (f.days || []).includes(day) &&
+    f.gate &&
+    f.gate !== 'Wartet' &&
+    !String(f.status).includes('gestrichen')
+  );
+ 
+  for(const g of gateCandidates(plan,airline)){
+    const conflict = flights.some(f =>
+      f.gate === g.name &&
+      Math.abs(timeToMin(f.time) - timeToMin(time)) < block
+    );
+ 
+    if(!conflict){
+      return g.name;
+    }
+  }
+ 
+  return '';
+}
+ 
+function gateConflicts(plan){
+  const out = [];
+  const block = Number(plan.rules.minGateBlockMinutes || 90);
+ 
+  for(const day of DAYS){
+    const arr = plan.flights.filter(f =>
+      (f.days || []).includes(day) &&
+      f.gate &&
+      f.gate !== 'Wartet' &&
+      !String(f.status).includes('gestrichen')
+    );
+ 
+    for(let i = 0; i < arr.length; i++){
+      for(let j = i + 1; j < arr.length; j++){
+        if(
+          arr[i].gate === arr[j].gate &&
+          Math.abs(timeToMin(arr[i].time) - timeToMin(arr[j].time)) < block
+        ){
+          out.push({
+            day,
+            gate:arr[i].gate,
+            a:arr[i],
+            b:arr[j],
+            text:`${day}: Gate ${arr[i].gate} innerhalb ${block} Min doppelt: ${arr[i].flightNo} ${arr[i].time} und ${arr[j].flightNo} ${arr[j].time}`
+          });
+        }
+      }
+    }
+  }
+ 
+  return out;
+}
+ 
+function autoFixGates(plan){
+  const unresolved = [];
+ 
+  for(const c of gateConflicts(plan)){
+    const ng = assignGate(plan,c.b.airline,c.b.time,c.day,c.b.id);
+ 
+    if(ng){
+      c.b.gate = ng;
+      c.b.terminal = ng[0] || c.b.terminal;
+      c.b.status = 'Gate geändert';
+      c.b.reason = 'Automatische Gateänderung wegen Konflikt';
+    }else{
+      unresolved.push(c);
+    }
+  }
+ 
+  return unresolved;
+}
+ 
+function autoUpdateGates(plan){
+  if(!plan.settings.autoGateUpdate){
+    return;
+  }
+ 
+  let changed = false;
+ 
+  for(const f of plan.flights){
+    for(const day of f.days || []){
+      if(!f.gate || f.gate === 'Wartet'){
+        const g = assignGate(plan,f.airline,f.time,day,f.id);
+ 
+        if(g){
+          f.gate = g;
+          f.terminal = g[0] || '';
+          f.status = f.status === 'Wartet auf Gate' ? 'Gate geändert' : f.status;
+          f.reason = 'Gate automatisch gesetzt';
+          changed = true;
+        }
+      }
+    }
+  }
+ 
+  autoFixGates(plan);
+ 
+  if(changed){
+    localStorage.setItem(LS,JSON.stringify(state));
+  }
+}
+
+function navItems(){
+  const base = [
+    ['home','🏠 Startseite'],
+    ['live','✈️ Live-Abflugplan'],
+    ['airlines','🏢 Airlines'],
+    ['info','📰 Infoseiten'],
+    ['assistant','🧭 Plan erstellen']
+  ];
+ 
+  const admin = [
+    ['airport','🏗️ Flughafen-Editor'],
+    ['plans','💾 Plan-Center'],
+    ['editor','📅 Flugplan-Editor'],
+    ['destinations','🌍 Ziele'],
+    ['gates','🚪 Gates & Regeln'],
+    ['scenarios','⚠️ Szenarien'],
+    ['media','🖼 Medien'],
+    ['monitor','🖥 Monitor-Modus'],
+    ['settings','⚙️ Einstellungen']
+  ];
+ 
+  return isAdmin() ? [...base,...admin] : base;
+}
+ 
+function renderNav(){
+  $('nav').innerHTML = navItems()
+    .map(([id,label]) => `<button data-id="${id}" onclick="show('${id}')">${label}</button>`)
+    .join('');
+}
+ 
+function show(id){
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+ 
+  document.querySelectorAll('.nav button').forEach(b => {
+    b.classList.toggle('active', b.dataset.id === id);
+  });
+ 
+  renderSection(id);
+}
+ 
+function renderAll(){
+  renderNav();
+ 
+  $('loginState').textContent = isAdmin() ? 'Admin angemeldet' : 'Öffentliche Ansicht';
+  $('loginBtn').classList.toggle('hidden', isAdmin());
+  $('logoutBtn').classList.toggle('hidden', !isAdmin());
+ 
+  $('activePlanBadge').textContent =
+    state.liveMode === 'weekly'
+      ? `Wochenmodus: ${planForDay(todayDay()).name}`
+      : `Live: ${activePlan().name}`;
+ 
+  renderSection(document.querySelector('.section.active')?.id || 'home');
+}
+ 
+function renderSection(id){
+  const renderers = {
+    home:renderHome,
+    airport:renderAirport,
+    live:renderLive,
+    plans:renderPlans,
+    assistant:renderAssistant,
+    editor:renderEditor,
+    airlines:renderAirlines,
+    destinations:renderDestinations,
+    gates:renderGates,
+    scenarios:renderScenarios,
+    info:renderInfo,
+    media:renderMedia,
+    monitor:renderMonitor,
+    settings:renderSettings
+  };
+ 
+  (renderers[id] || renderHome)();
+}
+ 
+function renderHome(){
+  const p = planForDay(todayDay());
+  const fl = dayFlights(p,todayDay(),false);
+ 
+  setTitle('Startseite','Übersicht, Live-Lage und aktive Tagesplanung.');
+ 
+  $('home').innerHTML = `
+    <div class="hero">
+      <h3>${esc(p.airport)}</h3>
+      <p>${esc(p.publicNote || '')}</p>
+      <p>
+        <b>Heute aktiv:</b>
+        ${esc(p.name)}
+        ${state.liveMode === 'weekly' ? '(Wochenmodus)' : '(Dauerplan)'}
+      </p>
+ 
+      <div class="row">
+        <button class="btn primary" onclick="show('live')">Live-Abflug öffnen</button>
+        <button class="btn" onclick="show('assistant')">Eigenen Plan erstellen</button>
+        ${
+          isAdmin()
+            ? `<button class="btn green" onclick="show('airport')">Flughafen bearbeiten</button>
+               <button class="btn violet" onclick="show('plans')">Plan-Center</button>`
+            : ''
+        }
+      </div>
+    </div>
+ 
+    <div class="space"></div>
+ 
+    <div class="grid cols4">
+      <div class="card stat">
+        <span>Heutige Flüge</span>
+        <strong>${fl.length}</strong>
+      </div>
+ 
+      <div class="card stat">
+        <span>Verspätungen</span>
+        <strong>${fl.filter(f => f.status === 'verspätet').length}</strong>
+      </div>
+ 
+      <div class="card stat">
+        <span>Ausfälle</span>
+        <strong>${fl.filter(f => String(f.status).includes('gestrichen')).length}</strong>
+      </div>
+ 
+      <div class="card stat">
+        <span>Live-Modus</span>
+        <strong>${state.liveMode === 'weekly' ? 'Woche' : '1 Plan'}</strong>
+      </div>
+    </div>
+  `;
+}
+ 
+function renderAirport(){
+  if(!isAdmin()){
+    return blocked('airport');
+  }
+ 
+  const p = activePlan();
+ 
+  setTitle('Flughafen-Editor','Grunddaten, Anzeige und Live-Automatik.');
+ 
+  $('airport').innerHTML = `
+    <div class="grid cols2">
+      <div class="card">
+        <h3>Aktiven Plan bearbeiten</h3>
+ 
+        <div class="formgrid">
+          <label class="label">
+            <span>Flughafenname</span>
+            <input id="apAirport" class="input" value="${esc(p.airport)}">
+          </label>
+ 
+          <label class="label">
+            <span>Planname</span>
+            <input id="apName" class="input" value="${esc(p.name)}">
+          </label>
+ 
+          <label class="label">
+            <span>Refresh Sekunden</span>
+            <input id="apRefresh" class="input" type="number" value="${p.settings.refreshSeconds}">
+          </label>
+ 
+          <label class="label">
+            <span>Vergangene Flüge ausblenden nach Minuten</span>
+            <input id="apPast" class="input" type="number" value="${p.settings.hidePastAfterMin}">
+          </label>
+ 
+          <label class="label wide">
+            <span>Startseiten-Hinweis</span>
+            <textarea id="apNote" class="textarea">${esc(p.publicNote || '')}</textarea>
+          </label>
+ 
+          <label>
+            <input type="checkbox" id="apAuto" ${p.settings.autoGateUpdate ? 'checked' : ''}>
+            Gates im Live-Plan automatisch aktualisieren
+          </label>
+ 
+          <label>
+            <input type="checkbox" id="apTerminal" ${p.settings.showTerminal ? 'checked' : ''}>
+            Terminalspalte anzeigen
+          </label>
+ 
+          <button class="btn primary wide" onclick="saveAirport()">Speichern</button>
+        </div>
+      </div>
+ 
+      <div class="card">
+        <h3>Schnellaktionen</h3>
+ 
+        <div class="row">
+          <button class="btn" onclick="printPlanPDF(activePlan())">Plan als PDF drucken</button>
+          <button class="btn amber" onclick="fixGateConflicts()">Gate-Konflikte prüfen</button>
+          <button class="btn green" onclick="show('plans')">Wochenplanung öffnen</button>
+        </div>
+ 
+        <p class="muted">
+          Andere gespeicherte Pläne kannst du im Plan-Center auswählen und dann bearbeiten.
+        </p>
+      </div>
+    </div>
+  `;
+}
+ 
+function saveAirport(){
+  const p = activePlan();
+ 
+  p.airport = apAirport.value;
+  p.name = apName.value;
+  p.publicNote = apNote.value;
+  p.settings.refreshSeconds = Number(apRefresh.value || 60);
+  p.settings.hidePastAfterMin = Number(apPast.value || 30);
+  p.settings.autoGateUpdate = apAuto.checked;
+  p.settings.showTerminal = apTerminal.checked;
+ 
+  save();
+}
+ 
+function flightRow(f,p,day){
+  return `
+    <tr onclick="openFlight('${f.id}','${p.id}')">
+      <td>
+        <b>${esc(f.time)}</b>
+        ${f.delay ? ` <span class="small" style="color:#b45309">+${f.delay}</span>` : ''}
+      </td>
+ 
+      <td>${esc(f.airline)}</td>
+      <td>${esc(f.flightNo)}</td>
+      <td><b>${esc(f.destination)}</b></td>
+ 
+      ${p.settings.showTerminal ? `<td>${esc(f.terminal || '')}</td>` : ''}
+ 
+      <td>
+        ${esc(gateText(p,f,day))}
+        ${
+          isAdmin()
+            ? `<div><button class="btn small" onclick="event.stopPropagation();manualGate('${f.id}','${p.id}')">Gate ändern</button></div>`
+            : ''
+        }
+      </td>
+ 
+      <td>
+        <span class="status ${statusClass(f.status)}">${esc(f.status)}</span>
+        ${f.reason ? `<div class="small muted">${esc(f.reason)}</div>` : ''}
+      </td>
+ 
+      <td>
+        ${f.image ? `" alt="">` : '—'}
+      </td>
+ 
+      <td>
+        <button class="btn" onclick="event.stopPropagation();openFlight('${f.id}','${p.id}')">Info</button>
+        ${
+          isAdmin()
+            ? ` <button class="btn red" onclick="event.stopPropagation();quickCancel('${f.id}','${p.id}')">Streichen</button>`
+            : ''
+        }
+      </td>
+    </tr>
+  `;
+}
+ 
+function renderLive(){
+  const p = planForDay(liveDay);
+ 
+  autoUpdateGates(p);
+ 
+  const conf = gateConflicts(p);
+  const cols = p.settings.showTerminal ? 9 : 8;
+ 
+  const rows =
+    dayFlights(p,liveDay,liveDay === todayDay() ? false : true)
+      .map(f => flightRow(f,p,liveDay))
+      .join('') || `<tr><td colspan="${cols}">Keine Flüge sichtbar.</td></tr>`;
+ 
+  setTitle(
+    'Live-Abflugplan',
+    'Wochentage anklickbar, Wochenpläne möglich, Gates automatisch aktualisierbar.'
+  );
+ 
+  $('live').innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <div class="tabs">
+        ${DAYS.map(d => `
+          <button class="chip ${d === liveDay ? 'on' : ''}" onclick="liveDay='${d}';renderLive()">
+            ${d}<br>
+            <span class="small">${esc(planForDay(d).name).slice(0,18)}</span>
+          </button>
+        `).join('')}
+      </div>
+ 
+      <div class="row">
+        <button class="btn" onclick="renderLive()">Aktualisieren</button>
+        ${
+          isAdmin()
+            ? `<button class="btn amber" onclick="fixGateConflicts()">Gate-Konflikte prüfen</button>
+               <button class="btn green" onclick="show('editor')">Flug bearbeiten</button>`
+            : ''
+        }
+      </div>
+    </div>
+ 
+    <div class="space"></div>
+ 
+    ${
+      conf.length
+        ? `<div class="danger">
+             <b>Gate-Warnung:</b><br>
+             ${conf.slice(0,6).map(c => esc(c.text)).join('<br>')}
+           </div>
+           <div class="space"></div>`
+        : ''
+    }
+ 
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3>${esc(p.name)} · ${liveDay}</h3>
+        <span class="muted">Letzte Aktualisierung: ${new Date().toLocaleTimeString('de-DE')}</span>
+      </div>
+ 
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Zeit</th>
+            <th>Airline</th>
+            <th>Flug</th>
+            <th>Ziel</th>
+            ${p.settings.showTerminal ? '<th>Terminal</th>' : ''}
+            <th>Gate</th>
+            <th>Status</th>
+            <th>Bild</th>
+            <th>Aktion</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+ 
+    <div class="space"></div>
+ 
+    <div class="grid cols2">
+      <div class="card">
+        <h3>Aktuelle Hinweise</h3>
+        ${
+          dayFlights(p,liveDay,true)
+            .filter(f => f.status !== 'pünktlich')
+            .map(f => `
+              <div class="notice">
+                <b>${esc(f.flightNo)}</b>
+                ${esc(f.destination)}:
+                ${esc(f.status)}
+                ${f.reason ? 'wegen ' + esc(f.reason) : ''}
+              </div>
+            `)
+            .join('<div class="space"></div>') || '<p class="muted">Keine Hinweise.</p>'
+        }
+      </div>
+ 
+      <div class="card">
+        <h3>PDF / Regeln</h3>
+        <p>
+          Gates werden ${p.settings.gateRevealMinutes} Minuten vor Abflug angezeigt.
+          Terminalspalte: ${p.settings.showTerminal ? 'an' : 'aus'}.
+          Automatik: ${p.settings.autoGateUpdate ? 'an' : 'aus'}.
+        </p>
+ 
+        <button class="btn" onclick="printLivePDF()">Live-Plan als PDF drucken</button>
+        <button class="btn" onclick="printPlanPDF(planForDay(liveDay))">Ganzen Plan als PDF</button>
+      </div>
+    </div>
+  `;
+}
+ 
+function openFlight(fid,pid){
+  const p = planById(pid) || activePlan();
+  const f = p.flights.find(x => x.id === fid);
+  const pg = p.infoPages.find(x => x.id === f.infoPageId);
+ 
+  const items = (f.flightInfoItems || [])
+    .map((it,i) => `
+      <p>
+        <b>${esc(it.label)}:</b> ${esc(it.value)}
+        ${
+          isAdmin()
+            ? `<button class="btn red small" onclick="deleteFlightInfoItem('${fid}','${pid}',${i})">x</button>`
+            : ''
+        }
+      </p>
+    `)
+    .join('');
+ 
+  openModal(
+    `Flug ${esc(f.flightNo)}`,
+    `
+    <div class="grid cols2">
+      <div>
+        <p><b>Zeit:</b> ${esc(f.time)} ${f.delay ? `+${f.delay} Min` : ''}</p>
+        <p><b>Airline:</b> ${esc(f.airline)}</p>
+        <p><b>Ziel:</b> ${esc(f.destination)}</p>
+        <p><b>Terminal/Gate:</b> ${esc(f.terminal || '')} / ${esc(f.gate)}</p>
+        <p><b>Status:</b> <span class="status ${statusClass(f.status)}">${esc(f.status)}</span></p>
+        <p><b>Check-in:</b> ${esc(f.checkin || '')}</p>
+        <p><b>Boarding:</b> ${esc(f.boarding || '')}</p>
+        <p><b>Schalter:</b> ${esc(f.counter || '')}</p>
+        <p><b>Flugzeug:</b> ${esc(f.aircraft || '')}</p>
+        ${items || '<p class="muted">Keine Zusatzinfos.</p>'}
+      </div>
+ 
+      <div>
+        ${f.image ? `" style="width:100%;border-radius:20px" alt="">` : ''}
+        <h3>${esc(pg?.title || 'Infoseite')}</h3>
+        <p>${esc(pg?.text || 'Keine Infoseite zugeordnet.')}</p>
+      </div>
+    </div>
+ 
+    <div class="space"></div>
+ 
+    <div class="row">
+      ${
+        isAdmin()
+          ? `<button class="btn amber" onclick="setFlightDelay('${fid}','${pid}')">Verspätung</button>
+             <button class="btn red" onclick="quickCancel('${fid}','${pid}')">Streichen</button>
+             <button class="btn" onclick="manualGate('${fid}','${pid}')">Gate ändern</button>
+             <button class="btn violet" onclick="addFlightInfoItem('${fid}','${pid}')">Info hinzufügen</button>
+             <button class="btn" onclick="state.activePlanId='${pid}';save();closeModal();show('editor')">Im Editor öffnen</button>`
+          : ''
+      }
+ 
+      <button class="btn" onclick="printFlightPDF('${fid}','${pid}')">Als PDF drucken</button>
+    </div>
+    `
+  );
+}
+ 
+function quickCancel(fid,pid){
+  if(!isAdmin()){
+    return;
+  }
+ 
+  const p = planById(pid) || activePlan();
+  const f = p.flights.find(x => x.id === fid);
+ 
+  f.status = 'gestrichen';
+  f.reason = prompt('Grund für Streichung?',f.reason || 'Gatesituation') || '';
+ 
+  save();
+}
+ 
+function setFlightDelay(fid,pid){
+  const p = planById(pid) || activePlan();
+  const f = p.flights.find(x => x.id === fid);
+ 
+  f.status = 'verspätet';
+  f.delay = Number(prompt('Verspätung Minuten?',f.delay || 15) || 15);
+  f.reason = prompt('Grund / Hinweis?',f.reason || '') || '';
+ 
+  save();
+  closeModal();
+}
+ 
+function manualGate(fid,pid){
+  const p = planById(pid) || activePlan();
+  const f = p.flights.find(x => x.id === fid);
+  const g = prompt('Neues Gate:',f.gate || '');
+ 
+  if(!g){
+    return;
+  }
+ 
+  const day = (f.days || [todayDay()])[0];
+  const block = Number(p.rules.minGateBlockMinutes || 90);
+ 
+  const conflict = p.flights.find(x =>
+    x.id !== fid &&
+    (x.days || []).includes(day) &&
+    x.gate === g &&
+    !String(x.status).includes('gestrichen') &&
+    Math.abs(timeToMin(x.time) - timeToMin(f.time)) < block
+  );
+ 
+  if(conflict && !confirm(`Warnung: ${g} ist innerhalb ${block} Minuten durch ${conflict.flightNo} belegt. Trotzdem setzen?`)){
+    return;
+  }
+ 
+  f.gate = g;
+  f.terminal = g[0] || f.terminal;
+  f.status = 'Gate geändert';
+  f.reason = 'Manuell geändert';
+ 
+  save();
+  closeModal();
+}
+ 
+function addFlightInfoItem(fid,pid){
+  const p = planById(pid) || activePlan();
+  const f = p.flights.find(x => x.id === fid);
+ 
+  const label = prompt('Info-Bezeichnung, z.B. Schalter, Hinweis, Gepäck:','Schalter');
+ 
+  if(!label){
+    return;
+  }
+ 
+  const value = prompt('Text / Wert:','');
+ 
+  if(value === null){
+    return;
+  }
+ 
+  f.flightInfoItems = f.flightInfoItems || [];
+  f.flightInfoItems.push({label,value});
+ 
+  save();
+  openFlight(fid,pid);
+}
+ 
+function deleteFlightInfoItem(fid,pid,i){
+  const p = planById(pid) || activePlan();
+  const f = p.flights.find(x => x.id === fid);
+ 
+  f.flightInfoItems.splice(i,1);
+ 
+  save();
+  openFlight(fid,pid);
+}
+ 
+function fixGateConflicts(){
+  const p = planForDay(liveDay);
+  const unresolved = autoFixGates(p);
+ 
+  if(unresolved.length){
+    openCancelConflictDialog(unresolved,p.id);
+  }else{
+    alert('Gate-Konflikte geprüft und automatisch gelöst, falls nötig.');
+  }
+ 
+  save();
+}
+ 
+function openCancelConflictDialog(list,pid){
+  openModal(
+    'Zu viele Flüge / zu wenige Gates',
+    `
+    <p>Wählen Sie je Konflikt aus, welcher Flug gestrichen werden soll.</p>
+ 
+    ${list.map(c => `
+      <div class="card" style="box-shadow:none">
+        <b>${esc(c.text)}</b>
+        <div class="row">
+          <button class="btn red" onclick="cancelConflictFlight('${c.a.id}','${pid}')">
+            ${esc(c.a.flightNo)} streichen
+          </button>
+ 
+          <button class="btn red" onclick="cancelConflictFlight('${c.b.id}','${pid}')">
+            ${esc(c.b.flightNo)} streichen
+          </button>
+        </div>
+      </div>
+    `).join('')}
+    `
+  );
+}
+ 
+function cancelConflictFlight(fid,pid){
+  const p = planById(pid) || activePlan();
+  const f = p.flights.find(x => x.id === fid);
+ 
+  f.status = 'gestrichen';
+  f.reason = 'Zu viele Flüge / zu wenige Gates';
+ 
+  save();
+  closeModal();
+}
+
+function renderPlans(){
+  if(!isAdmin()){
+    return blocked('plans');
+  }
+ 
+  setTitle('Plan-Center','Pläne bearbeiten, PDF drucken und als Wochenplan zuordnen.');
+ 
+  $('plans').innerHTML = `
+    <div class="grid cols2">
+      <div class="card">
+        <h3>Gespeicherte Pläne</h3>
+ 
+        ${state.plans.map(p => `
+          <div class="card" style="box-shadow:none;margin-bottom:10px">
+            <b>${esc(p.name)}</b>
+            <div class="small muted">
+              ${esc(p.airport)} · ${p.flights.length} Flüge ·
+              ${p.id === state.activePlanId ? 'DAUER-LIVE' : 'gespeichert'}
+            </div>
+ 
+            <div class="space"></div>
+ 
+            <div class="row">
+              <button class="btn primary" onclick="activatePlan('${p.id}')">Als Dauerplan live</button>
+              <button class="btn green" onclick="editExistingPlan('${p.id}')">Bearbeiten</button>
+              <button class="btn" onclick="openPlanSettings('${p.id}')">Plan-Einstellungen</button>
+              <button class="btn" onclick="printPlanPDF(planById('${p.id}'))">PDF</button>
+              <button class="btn" onclick="downloadPlan('${p.id}')">Download</button>
+              <button class="btn violet" onclick="duplicatePlan('${p.id}')">Duplizieren</button>
+              <button class="btn red" onclick="deletePlan('${p.id}')">Löschen</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+ 
+      <div class="card">
+        <h3>Live-Zuordnung</h3>
+ 
+        <label>
+          <input type="radio" name="liveMode" ${state.liveMode === 'single' ? 'checked' : ''} onchange="state.liveMode='single';save()">
+          Ein Plan ständig aktuell
+        </label>
+ 
+        <br>
+ 
+        <label>
+          <input type="radio" name="liveMode" ${state.liveMode === 'weekly' ? 'checked' : ''} onchange="state.liveMode='weekly';save()">
+          Wochenplan nutzen
+        </label>
+ 
+        <div class="space"></div>
+ 
+        <div class="formgrid">
+          ${DAYS.map(d => `
+            <label class="label">
+              <span>${d}</span>
+              <select class="select" onchange="state.dayPlanMap['${d}']=this.value;save()">
+                ${state.plans.map(p => `
+                  <option value="${p.id}" ${state.dayPlanMap[d] === p.id ? 'selected' : ''}>
+                    ${esc(p.name)}
+                  </option>
+                `).join('')}
+              </select>
+            </label>
+          `).join('')}
+        </div>
+ 
+        <div class="space"></div>
+ 
+        <h3>Plan importieren</h3>
+ 
+        <textarea id="planImport" class="textarea mono" placeholder="Plan-JSON hier einfügen..."></textarea>
+ 
+        <div class="space"></div>
+ 
+        <div class="row">
+          <button class="btn green" onclick="importPlan(false)">Als neuen Plan speichern</button>
+          <button class="btn amber" onclick="importPlan(true)">Aktiven Live-Plan ersetzen</button>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="space"></div>
+ 
+    <div class="card">
+      <h3>Papierkorb</h3>
+ 
+      ${
+        state.trash.length
+          ? state.trash.map(p => `
+              <div class="row" style="justify-content:space-between">
+                <span>${esc(p.name)}</span>
+                <div>
+                  <button class="btn" onclick="restorePlan('${p.id}')">Wiederherstellen</button>
+                  <button class="btn red" onclick="purgePlan('${p.id}')">Endgültig löschen</button>
+                </div>
+              </div>
+            `).join('<hr>')
+          : '<p class="muted">Papierkorb leer.</p>'
+      }
+    </div>
+  `;
+}
+ 
+function activatePlan(id){
+  state.activePlanId = id;
+  state.liveMode = 'single';
+  save();
+  alert('Plan ist jetzt dauerhaft live.');
+}
+ 
+function editExistingPlan(id){
+  state.activePlanId = id;
+  save();
+  show('editor');
+}
+ 
+function downloadPlan(id){
+  const p = planById(id);
+  downloadFile(
+    (p.name || 'plan').replaceAll(' ','-') + '.json',
+    JSON.stringify(p,null,2)
+  );
+}
+ 
+function duplicatePlan(id){
+  const p = clone(planById(id));
+ 
+  p.id = uid();
+  p.name += ' Kopie';
+ 
+  state.plans.push(p);
+  save();
+}
+ 
+function deletePlan(id){
+  if(state.plans.length <= 1){
+    return alert('Mindestens ein Plan muss bleiben.');
+  }
+ 
+  if(!confirm('Plan wirklich löschen?')){
+    return;
+  }
+ 
+  const i = state.plans.findIndex(p => p.id === id);
+ 
+  state.trash.push(state.plans[i]);
+  state.plans.splice(i,1);
+ 
+  if(state.activePlanId === id){
+    state.activePlanId = state.plans[0].id;
+  }
+ 
+  DAYS.forEach(d => {
+    if(state.dayPlanMap[d] === id){
+      state.dayPlanMap[d] = state.activePlanId;
+    }
+  });
+ 
+  save();
+}
+ 
+function restorePlan(id){
+  const i = state.trash.findIndex(p => p.id === id);
+ 
+  if(i < 0){
+    return;
+  }
+ 
+  state.plans.push(state.trash[i]);
+  state.trash.splice(i,1);
+ 
+  save();
+}
+ 
+function purgePlan(id){
+  state.trash = state.trash.filter(p => p.id !== id);
+  save();
+}
+ 
+function openPlanSettings(id){
+  const p = planById(id);
+ 
+  openModal(
+    'Plan-Einstellungen',
+    `
+    <div class="formgrid">
+      <label class="label">
+        <span>Planname</span>
+        <input id="psName" class="input" value="${esc(p.name)}">
+      </label>
+ 
+      <label class="label">
+        <span>Flughafen</span>
+        <input id="psAirport" class="input" value="${esc(p.airport)}">
+      </label>
+ 
+      <label>
+        <input type="checkbox" id="psAuto" ${p.settings.autoGateUpdate ? 'checked' : ''}>
+        Gate-Automatik live
+      </label>
+ 
+      <label>
+        <input type="checkbox" id="psTerminal" ${p.settings.showTerminal ? 'checked' : ''}>
+        Terminal anzeigen
+      </label>
+ 
+      <label class="label">
+        <span>Gate-Anzeige Minuten</span>
+        <input id="psReveal" class="input" type="number" value="${p.settings.gateRevealMinutes}">
+      </label>
+ 
+      <label class="label">
+        <span>Gate-Block-Minuten</span>
+        <input id="psBlock" class="input" type="number" value="${p.rules.minGateBlockMinutes}">
+      </label>
+ 
+      <button class="btn primary wide" onclick="savePlanSettings('${id}')">Speichern</button>
+    </div>
+    `
+  );
+}
+ 
+function savePlanSettings(id){
+  const p = planById(id);
+ 
+  p.name = psName.value;
+  p.airport = psAirport.value;
+  p.settings.autoGateUpdate = psAuto.checked;
+  p.settings.showTerminal = psTerminal.checked;
+  p.settings.gateRevealMinutes = Number(psReveal.value || 90);
+  p.rules.minGateBlockMinutes = Number(psBlock.value || 90);
+ 
+  save();
+  closeModal();
+}
+ 
+function importPlan(replace){
+  try{
+    const parsed = JSON.parse($('planImport').value);
+ 
+    if(!parsed.flights){
+      throw Error('Kein Plan');
+    }
+ 
+    migratePlan(parsed);
+ 
+    if(replace){
+      parsed.id = state.activePlanId;
+      const index = state.plans.findIndex(p => p.id === state.activePlanId);
+      state.plans[index] = parsed;
+    }else{
+      parsed.id = uid();
+      state.plans.push(parsed);
+    }
+ 
+    save();
+    alert('Plan importiert.');
+  }catch(e){
+    alert('Import nicht möglich. Bitte gültiges Plan-JSON einfügen.');
+  }
+}
+ 
+function renderAssistant(){
+  setTitle('Plan-Assistent','Plan erzeugen, Gates manuell oder automatisch per Regeln festlegen.');
+ 
+  $('assistant').innerHTML = `
+    <div class="grid cols2">
+      <div class="card">
+        <h3>1. Grunddaten</h3>
+ 
+        <div class="formgrid">
+          <label class="label">
+            <span>Planname</span>
+            <input id="asName" class="input" value="Neuer automatisch erstellter Plan">
+          </label>
+ 
+          <label class="label">
+            <span>Flughafenname</span>
+            <input id="asAirport" class="input" value="Mein Airport">
+          </label>
+ 
+          <label class="label">
+            <span>Betriebsbeginn</span>
+            <input id="asStart" class="input" type="time" value="05:00">
+          </label>
+ 
+          <label class="label">
+            <span>Betriebsende</span>
+            <input id="asEnd" class="input" type="time" value="23:00">
+          </label>
+ 
+          <label class="label wide">
+            <span>Zulässige Airlines zuerst eingeben</span>
+            <textarea id="asAirlines" class="textarea">Lufthansa
+Eurowings
+Condor
+KLM
+Ryanair
+EasyJet</textarea>
+          </label>
+ 
+          <label class="label wide">
+            <span>Ziele eingeben</span>
+            <textarea id="asDests" class="textarea">München
+Hamburg
+Palma de Mallorca
+Amsterdam
+London
+Paris
+Antalya</textarea>
+          </label>
+        </div>
+      </div>
+ 
+      <div class="card">
+        <h3>2. Gates & Regeln</h3>
+ 
+        <div class="formgrid">
+          <label class="label wide">
+            <span>Gate-Modus</span>
+            <select id="asGateMode" class="select">
+              <option value="auto">Gates automatisch zuweisen</option>
+              <option value="manual">Gates erst in Vorschau manuell eintragen</option>
+            </select>
+          </label>
+ 
+          <label class="label wide">
+            <span>Regeln</span>
+            <select id="asRuleMode" class="select">
+              <option value="custom">Regeln für diesen Plan hier festlegen</option>
+              <option value="active">Regeln/Gates vom aktiven Plan übernehmen</option>
+            </select>
+          </label>
+ 
+          <label class="label wide">
+            <span>Erlaubte Minuten</span>
+            <input id="asMinutes" class="input" value="05,10,15,20,25,30,35,40,45,50,55">
+          </label>
+ 
+          <label class="label wide">
+            <span>Flüge pro Stunde, Format 05=2,06=4</span>
+            <textarea id="asHours" class="textarea mono">05=2
+06=4
+07=6
+08=5
+09=3
+10=3
+11=2
+12=3
+13=3
+14=4
+15=5
+16=5
+17=6
+18=4
+19=3
+20=2
+21=1
+22=1</textarea>
+          </label>
+ 
+          <label class="label wide">
+            <span>Gates, wenn eigene Regeln</span>
+            <textarea id="asGates" class="textarea">A1 Lufthansa
+A2 Lufthansa
+B1 Eurowings
+B2 Eurowings
+C1 Condor
+C2 Condor
+D9 NOTFALL</textarea>
+          </label>
+ 
+          <button class="btn primary wide" onclick="assistantStep2()">Weiter: Ziele konfigurieren</button>
+        </div>
+      </div>
+    </div>
+ 
+    <div id="assistantStep2"></div>
+  `;
+}
+ 
+function assistantStep2(){
+  const airlines = parseList(asAirlines.value);
+  const dests = parseList(asDests.value);
+ 
+  tempAssistant = {
+    airlines,
+    dests,
+    plan:null
+  };
+ 
+  $('assistantStep2').innerHTML = `
+    <div class="space"></div>
+ 
+    <div class="card">
+      <h3>3. Ziele konfigurieren</h3>
+ 
+      ${dests.map((d,i) => `
+        <div class="card" style="box-shadow:none;margin-bottom:10px">
+          <b>${esc(d)}</b>
+ 
+          <div class="formgrid">
+            <label class="label">
+              <span>Flüge pro aktivem Tag</span>
+              <input id="destCount${i}" class="input" type="number" value="3">
+            </label>
+ 
+            <label class="label">
+              <span>Airline-Gewichte</span>
+              <input id="destWeights${i}" class="input" value="${airlines.slice(0,2).map((a,j) => a + '=' + (j ? 40 : 60)).join(', ')}">
+            </label>
+ 
+            <div class="wide row">
+              ${DAYS.map(day => `
+                <label class="chip on">
+                  <input type="checkbox" checked id="destDay${i}_${day}">
+                  ${day}
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('')}
+ 
+      <button class="btn green" onclick="generateAssistantPlan()">Vorschau erzeugen</button>
+    </div>
+ 
+    <div id="assistantPreview"></div>
+  `;
+}
+ 
+function parseWeights(txt){
+  const out = {};
+ 
+  parseList(txt).forEach(x => {
+    const [a,b] = x.split('=').map(v => v.trim());
+ 
+    if(a){
+      out[a] = Number(b || 1);
+    }
+  });
+ 
+  return out;
+}
+ 
+function parseHours(txt){
+  const o = {};
+ 
+  String(txt || '').split(/[\n,]+/).forEach(line => {
+    const [a,b] = line.split('=').map(v => v.trim());
+ 
+    if(a){
+      o[a.padStart(2,'0')] = Number(b || 0);
+    }
+  });
+ 
+  return o;
+}
+ 
+function generateAssistantPlan(){
+  const airlineNames = parseList(asAirlines.value);
+  const allowed = parseList(asMinutes.value).map(x => x.padStart(2,'0'));
+  const hourCounts = parseHours(asHours.value);
+  const useActive = asRuleMode.value === 'active';
+  const manual = asGateMode.value === 'manual';
+ 
+  let p = demoPlan();
+ 
+  p.id = uid();
+  p.name = asName.value;
+  p.airport = asAirport.value;
+ 
+  p.airlines = airlineNames.map(n => ({
+    id:uid(),
+    name:n,
+    logo:'',
+    info:'Automatisch angelegte Airline.',
+    pageTitle:n,
+    pageText:'Automatisch angelegte Airline.'
+  }));
+ 
+  if(useActive){
+    p.gates = clone(activePlan().gates);
+    p.rules = clone(activePlan().rules);
+  }else{
+    p.gates = String(asGates.value)
+      .split('\n')
+      .map(x => x.trim())
+      .filter(Boolean)
+      .map(line => {
+        const parts = line.split(/\s+/);
+ 
+        return {
+          id:uid(),
+          name:parts[0],
+          terminal:parts[0][0] || '',
+          type:line.includes('NOTFALL') ? 'Notfall' : 'Standard',
+          exclusiveAirlines:line.includes('NOTFALL') ? [] : parts.slice(1),
+          shared:true,
+          emergencyOnly:line.includes('NOTFALL')
+        };
+      });
+ 
+    p.rules = {
+      gateExclusive:true,
+      allowShared:true,
+      minGateBlockMinutes:90
+    };
+  }
+ 
+  p.settings = {
+    refreshSeconds:60,
+    hidePastAfterMin:30,
+    showTerminal:true,
+    gateRevealMinutes:90,
+    autoGateUpdate:!manual
+  };
+ 
+  p.flights = [];
+  p.destinations = [];
+  p.scenarios = [];
+ 
+  p.infoPages = [
+    {
+      id:uid(),
+      title:'Allgemeine Reiseinformationen',
+      text:'Dieser Plan wurde automatisch erstellt. Bitte Zeiten und Gates prüfen.',
+      image:'',
+      priority:'normal'
+    }
+  ];
+ 
+  tempAssistant.dests.forEach((dest,i) => {
+    const days = DAYS.filter(day => $(`destDay${i}_${day}`).checked);
+    const count = Number($(`destCount${i}`).value || 1);
+    const weights = parseWeights($(`destWeights${i}`).value);
+ 
+    p.destinations.push({
+      id:uid(),
+      name:dest,
+      days,
+      flightsPerDay:count,
+      airlineWeights:weights
+    });
+ 
+    days.forEach(day => {
+      for(let n = 0; n < count; n++){
+        const hours = Object.keys(hourCounts).filter(h => hourCounts[h] > 0);
+        const hour = hours[Math.floor(Math.random() * hours.length)] || asStart.value.slice(0,2);
+        const minute = allowed[Math.floor(Math.random() * allowed.length)] || '00';
+        const time = hour + ':' + minute;
+        const airline = weightedChoice(weights) || airlineNames[0] || 'Airline';
+        const gate = manual ? '' : assignGate(p,airline,time,day);
+        const prefix = airline.replace(/[^A-Za-zÄÖÜäöü]/g,'').slice(0,2).toUpperCase() || 'FL';
+ 
+        p.flights.push({
+          id:uid(),
+          time,
+          airline,
+          flightNo:prefix + ' ' + String(1000 + Math.floor(Math.random() * 8999)),
+          destination:dest,
+          gate:gate || 'Wartet',
+          terminal:(gate || '')[0] || '',
+          status:gate ? 'pünktlich' : 'Wartet auf Gate',
+          delay:0,
+          aircraft:'A320',
+          days:[day],
+          image:'',
+          infoPageId:p.infoPages[0].id,
+          reason:gate ? '' : 'Gate offen',
+          checkin:addMinutes(time,-120),
+          boarding:addMinutes(time,-30),
+          counter:'',
+          flightInfoItems:[]
+        });
+      }
+    });
+  });
+ 
+  tempAssistant.plan = p;
+ 
+  renderAssistantPreview();
+}
+
+function renderAssistantPreview(){
+  const p = tempAssistant.plan;
+  const conf = gateConflicts(p);
+ 
+  $('assistantPreview').innerHTML = `
+    <div class="space"></div>
+ 
+    <div class="card">
+      <h3>Vorschau komplett bearbeiten</h3>
+ 
+      ${
+        conf.length
+          ? `<div class="danger">
+               <b>Konflikte:</b><br>
+               ${conf.map(c => esc(c.text)).join('<br>')}
+             </div>`
+          : '<div class="oknotice">Keine Gate-Konflikte gefunden.</div>'
+      }
+ 
+      <div class="space"></div>
+ 
+      <div class="row">
+        <button class="btn amber" onclick="assistantAutoFix()">Gate-Konflikte automatisch ändern</button>
+        <button class="btn violet" onclick="generateAssistantPlan()">Neu berechnen</button>
+        <button class="btn green" onclick="saveAssistantPlan(false)">Unabhängig speichern</button>
+        <button class="btn primary" onclick="saveAssistantPlan(true)">Speichern und live</button>
+        <button class="btn" onclick="printPlanPDF(tempAssistant.plan)">Als PDF drucken</button>
+        <button class="btn" onclick="downloadFile('assistant-plan.json',JSON.stringify(tempAssistant.plan,null,2))">JSON Download</button>
+      </div>
+ 
+      <div class="space"></div>
+ 
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Tag</th>
+            <th>Zeit</th>
+            <th>Airline</th>
+            <th>Flugnummer</th>
+            <th>Ziel</th>
+            <th>Gate</th>
+            <th>Status</th>
+            <th>Aktion</th>
+          </tr>
+        </thead>
+ 
+        <tbody>
+          ${
+            p.flights
+              .sort((a,b) => a.days[0].localeCompare(b.days[0]) || a.time.localeCompare(b.time))
+              .map(f => `
+                <tr>
+                  <td>${f.days[0]}</td>
+ 
+                  <td>
+                    <input class="input" type="time" value="${f.time}" onchange="assistantEdit('${f.id}','time',this.value)">
+                  </td>
+ 
+                  <td>${esc(f.airline)}</td>
+ 
+                  <td>
+                    <input class="input" value="${esc(f.flightNo)}" onchange="assistantEdit('${f.id}','flightNo',this.value)">
+                  </td>
+ 
+                  <td>${esc(f.destination)}</td>
+ 
+                  <td>
+                    <input class="input" value="${esc(f.gate)}" onchange="assistantEdit('${f.id}','gate',this.value)">
+                  </td>
+ 
+                  <td>
+                    <select class="select" onchange="assistantEdit('${f.id}','status',this.value)">
+                      ${STATUSES.map(s => `<option ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </td>
+ 
+                  <td>
+                    <button class="btn red" onclick="assistantDelete('${f.id}')">Löschen</button>
+                  </td>
+                </tr>
+              `)
+              .join('')
+          }
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+ 
+function assistantEdit(id,field,value){
+  const f = tempAssistant.plan.flights.find(x => x.id === id);
+ 
+  f[field] = value;
+ 
+  if(field === 'time'){
+    f.checkin = addMinutes(value,-120);
+    f.boarding = addMinutes(value,-30);
+  }
+ 
+  if(field === 'gate'){
+    f.terminal = value[0] || '';
+  }
+ 
+  renderAssistantPreview();
+}
+ 
+function assistantDelete(id){
+  tempAssistant.plan.flights = tempAssistant.plan.flights.filter(f => f.id !== id);
+  renderAssistantPreview();
+}
+ 
+function assistantAutoFix(){
+  const unresolved = autoFixGates(tempAssistant.plan);
+ 
+  if(unresolved.length){
+    alert('Nicht alle Konflikte lösbar. Bitte Flug löschen, Zeit ändern oder Gate ändern.');
+  }
+ 
+  renderAssistantPreview();
+}
+ 
+function saveAssistantPlan(live){
+  const bad = tempAssistant.plan.flights.filter(f => !flightNoValid(f.flightNo));
+ 
+  if(bad.length){
+    return alert('Bitte alle Flugnummern mit Kürzel und Zahl eingeben, z.B. LH 1234.');
+  }
+ 
+  state.plans.push(tempAssistant.plan);
+ 
+  if(live){
+    state.activePlanId = tempAssistant.plan.id;
+    state.liveMode = 'single';
+  }
+ 
+  save();
+ 
+  alert(live ? 'Plan gespeichert und live geschaltet.' : 'Plan gespeichert.');
+}
+ 
+function renderEditor(){
+  if(!isAdmin()){
+    return blocked('editor');
+  }
+ 
+  const p = activePlan();
+ 
+  setTitle('Flugplan-Editor','Flüge erstellen, bearbeiten, löschen und Zusatzinfos pflegen.');
+ 
+  $('editor').innerHTML = `
+    <div class="grid cols2">
+      <div class="card">
+        <h3>Flug erstellen / bearbeiten</h3>
+        ${flightForm()}
+      </div>
+ 
+      <div class="card">
+        <h3>Flüge aktiver Plan</h3>
+ 
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Zeit</th>
+              <th>Flug</th>
+              <th>Ziel</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+ 
+          <tbody>
+            ${
+              p.flights
+                .sort((a,b) => a.time.localeCompare(b.time))
+                .map(f => `
+                  <tr>
+                    <td>${f.time}</td>
+                    <td>${esc(f.flightNo)}</td>
+                    <td>${esc(f.destination)}</td>
+                    <td><span class="status ${statusClass(f.status)}">${esc(f.status)}</span></td>
+                    <td>
+                      <button class="btn" onclick="editFlight('${f.id}')">Bearbeiten</button>
+                      <button class="btn red" onclick="removeFlight('${f.id}')">Löschen</button>
+                    </td>
+                  </tr>
+                `)
+                .join('')
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+ 
+function flightForm(f = {}){
+  const p = activePlan();
+ 
+  return `
+    <div class="formgrid">
+      <input id="flId" type="hidden" value="${f.id || ''}">
+ 
+      <label class="label">
+        <span>Zeit</span>
+        <input id="flTime" class="input" type="time" value="${f.time || '10:30'}">
+      </label>
+ 
+      <label class="label">
+        <span>Airline</span>
+        <input id="flAirline" class="input" value="${esc(f.airline || '')}">
+      </label>
+ 
+      <label class="label">
+        <span>Flugnummer, z.B. LH 1234</span>
+        <input id="flNo" class="input" value="${esc(f.flightNo || '')}">
+      </label>
+ 
+      <label class="label">
+        <span>Ziel</span>
+        <input id="flDest" class="input" value="${esc(f.destination || '')}">
+      </label>
+ 
+      <label class="label">
+        <span>Terminal</span>
+        <input id="flTerminal" class="input" value="${esc(f.terminal || '')}">
+      </label>
+ 
+      <label class="label">
+        <span>Gate</span>
+        <input id="flGate" class="input" value="${esc(f.gate || '')}">
+      </label>
+ 
+      <label class="label">
+        <span>Status</span>
+        <select id="flStatus" class="select">
+          ${STATUSES.map(s => `<option ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+      </label>
+ 
+      <label class="label">
+        <span>Verspätung Minuten</span>
+        <input id="flDelay" class="input" type="number" value="${f.delay || 0}">
+      </label>
+ 
+      <label class="label">
+        <span>Flugzeugtyp</span>
+        <input id="flAircraft" class="input" value="${esc(f.aircraft || '')}">
+      </label>
+ 
+      <label class="label">
+        <span>Schalter</span>
+        <input id="flCounter" class="input" value="${esc(f.counter || '')}">
+      </label>
+ 
+      <label class="label">
+        <span>Grund/Hinweis</span>
+        <input id="flReason" class="input" value="${esc(f.reason || '')}">
+      </label>
+ 
+      <label class="label wide">
+        <span>Bild-URL</span>
+        <input id="flImage" class="input" value="${esc(f.image || '')}">
+      </label>
+ 
+      <label class="label wide">
+        <span>Zusatzinfos, Format Name=Wert je Zeile</span>
+        <textarea id="flItems" class="textarea mono">${(f.flightInfoItems || []).map(it => `${it.label}=${it.value}`).join('\n')}</textarea>
+      </label>
+ 
+      <label class="label wide">
+        <span>Infoseite</span>
+        <select id="flInfo" class="select">
+          <option value="">Keine</option>
+          ${p.infoPages.map(pg => `<option value="${pg.id}" ${f.infoPageId === pg.id ? 'selected' : ''}>${esc(pg.title)}</option>`).join('')}
+        </select>
+      </label>
+ 
+      <div class="wide row">
+        ${DAYS.map(d => `
+          <label class="chip ${(f.days || [todayDay()]).includes(d) ? 'on' : ''}">
+            <input type="checkbox" id="flDay_${d}" ${(f.days || [todayDay()]).includes(d) ? 'checked' : ''}>
+            ${d}
+          </label>
+        `).join('')}
+      </div>
+ 
+      <button class="btn primary wide" onclick="saveFlight()">Flug speichern</button>
+    </div>
+  `;
+}
+ 
+function saveFlight(){
+  const p = activePlan();
+  const id = flId.value;
+ 
+  const obj = {
+    id:id || uid(),
+    time:flTime.value,
+    airline:flAirline.value,
+    flightNo:flNo.value,
+    destination:flDest.value,
+    terminal:flTerminal.value,
+    gate:flGate.value,
+    status:flStatus.value,
+    delay:Number(flDelay.value || 0),
+    aircraft:flAircraft.value,
+    counter:flCounter.value,
+    reason:flReason.value,
+    image:flImage.value,
+    infoPageId:flInfo.value || null,
+    flightInfoItems:flItems.value
+      .split('\n')
+      .filter(Boolean)
+      .map(line => {
+        const [a,...r] = line.split('=');
+        return {
+          label:a.trim(),
+          value:r.join('=').trim()
+        };
+      }),
+    days:DAYS.filter(d => $('flDay_' + d).checked),
+    checkin:addMinutes(flTime.value,-120),
+    boarding:addMinutes(flTime.value,-30)
+  };
+ 
+  if(!obj.airline || !obj.flightNo || !obj.destination){
+    return alert('Airline, Flugnummer und Ziel sind Pflicht.');
+  }
+ 
+  if(!flightNoValid(obj.flightNo)){
+    return alert('Flugnummer braucht mindestens Buchstaben-Kürzel und Zahl, z.B. LH 1234.');
+  }
+ 
+  const day = obj.days[0] || todayDay();
+  const block = Number(p.rules.minGateBlockMinutes || 90);
+ 
+  const conflict = p.flights.find(f =>
+    f.id !== id &&
+    (f.days || []).includes(day) &&
+    f.gate === obj.gate &&
+    !String(f.status).includes('gestrichen') &&
+    Math.abs(timeToMin(f.time) - timeToMin(obj.time)) < block
+  );
+ 
+  if(conflict && !confirm(`Warnung: Gate ${obj.gate} ist innerhalb ${block} Minuten durch ${conflict.flightNo} belegt. Trotzdem speichern?`)){
+    return;
+  }
+ 
+  const i = p.flights.findIndex(f => f.id === id);
+ 
+  if(i >= 0){
+    p.flights[i] = obj;
+  }else{
+    p.flights.push(obj);
+  }
+ 
+  save();
+}
+ 
+function editFlight(id){
+  const f = activePlan().flights.find(x => x.id === id);
+  document.querySelector('#editor .card').innerHTML = '<h3>Flug bearbeiten</h3>' + flightForm(f);
+}
+ 
+function removeFlight(id){
+  if(confirm('Flug löschen?')){
+    activePlan().flights = activePlan().flights.filter(f => f.id !== id);
+    save();
+  }
+}
+ 
+function renderAirlines(){
+  const p = activePlan();
+ 
+  setTitle('Airlines / Gesellschaften','Airlines haben anklickbare Infoseiten mit PDF und Bearbeitung.');
+ 
+  $('airlines').innerHTML = `
+    <div class="grid cols3">
+      ${p.airlines.map(a => `
+        <div class="card" onclick="openAirline('${a.id}')" style="cursor:pointer">
+          <h3>${esc(a.name)}</h3>
+          ${a.logo ? `" style="width:100%;height:120px;object-fit:contain">` : ''}
+          <p>${esc(a.info || a.pageText || '')}</p>
+ 
+          <button class="btn" onclick="event.stopPropagation();openAirline('${a.id}')">Infoseite</button>
+ 
+          ${
+            isAdmin()
+              ? ` <button class="btn red" onclick="event.stopPropagation();deleteAirline('${a.id}')">Löschen</button>`
+              : ''
+          }
+        </div>
+      `).join('')}
+    </div>
+ 
+    ${
+      isAdmin()
+        ? `
+          <div class="space"></div>
+ 
+          <div class="card">
+            <h3>Airline hinzufügen</h3>
+ 
+            <div class="formgrid">
+              <input id="airName" class="input" placeholder="Name">
+              <input id="airLogo" class="input" placeholder="Logo/Bild-URL">
+              <textarea id="airInfo" class="textarea wide" placeholder="Infotext"></textarea>
+              <button class="btn primary wide" onclick="addAirline()">Speichern</button>
+            </div>
+          </div>
+        `
+        : ''
+    }
+  `;
+}
+ 
+function openAirline(id){
+  const p = activePlan();
+  const a = p.airlines.find(x => x.id === id);
+ 
+  openModal(
+    `Airline ${esc(a.name)}`,
+    `
+    <div class="grid cols2">
+      <div>
+        ${a.logo ? `" style="width:100%;max-height:220px;object-fit:contain;border-radius:18px">` : ''}
+        <h3>${esc(a.pageTitle || a.name)}</h3>
+        <p>${esc(a.pageText || a.info || 'Keine Info vorhanden.')}</p>
+      </div>
+ 
+      <div>
+        <h3>Flüge dieser Airline</h3>
+ 
+        ${
+          p.flights
+            .filter(f => f.airline === a.name)
+            .slice(0,20)
+            .map(f => `<p><b>${esc(f.flightNo)}</b> ${esc(f.time)} ${esc(f.destination)}</p>`)
+            .join('') || '<p class="muted">Keine Flüge.</p>'
+        }
+      </div>
+    </div>
+ 
+    <div class="space"></div>
+ 
+    <div class="row">
+      ${
+        isAdmin()
+          ? `<button class="btn" onclick="editAirlinePage('${id}')">Bearbeiten</button>`
+          : ''
+      }
+ 
+      <button class="btn" onclick="printAirlinePDF('${id}')">Als PDF drucken</button>
+    </div>
+    `
+  );
+}
+ 
+function editAirlinePage(id){
+  const a = activePlan().airlines.find(x => x.id === id);
+ 
+  const title = prompt('Titel:',a.pageTitle || a.name);
+ 
+  if(title === null){
+    return;
+  }
+ 
+  const text = prompt('Text:',a.pageText || a.info || '');
+ 
+  if(text === null){
+    return;
+  }
+ 
+  const logo = prompt('Bild/Logo URL:',a.logo || '');
+ 
+  if(logo === null){
+    return;
+  }
+ 
+  a.pageTitle = title;
+  a.pageText = text;
+  a.info = text;
+  a.logo = logo;
+ 
+  save();
+  openAirline(id);
+}
+ 
+function printAirlinePDF(id){
+  const p = activePlan();
+  const a = p.airlines.find(x => x.id === id);
+ 
+  printWindow(
+    a.name,
+    `
+    <h1>${esc(a.pageTitle || a.name)}</h1>
+    <p>${esc(a.pageText || a.info || '')}</p>
+ 
+    <h2>Flüge</h2>
+ 
+    <table>
+      <tr>
+        <th>Zeit</th>
+        <th>Flug</th>
+        <th>Ziel</th>
+        <th>Gate</th>
+      </tr>
+ 
+      ${p.flights.filter(f => f.airline === a.name).map(f => `
+        <tr>
+          <td>${esc(f.time)}</td>
+          <td>${esc(f.flightNo)}</td>
+          <td>${esc(f.destination)}</td>
+          <td>${esc(f.gate)}</td>
+        </tr>
+      `).join('')}
+    </table>
+    `
+  );
+}
+ 
+function addAirline(){
+  activePlan().airlines.push({
+    id:uid(),
+    name:airName.value,
+    logo:airLogo.value,
+    info:airInfo.value,
+    pageTitle:airName.value,
+    pageText:airInfo.value
+  });
+ 
+  save();
+}
+ 
+function deleteAirline(id){
+  activePlan().airlines = activePlan().airlines.filter(a => a.id !== id);
+  save();
+}
+
+function renderDestinations(){
+  if(!isAdmin()){
+    return blocked('destinations');
+  }
+ 
+  const p = activePlan();
+ 
+  setTitle('Ziele','Ziele, Tage und Airline-Häufigkeiten verwalten.');
+ 
+  $('destinations').innerHTML = `
+    <div class="grid cols2">
+      ${p.destinations.map(d => `
+        <div class="card">
+          <h3>${esc(d.name)}</h3>
+          <p>Tage: ${(d.days || []).join(', ')} · ${d.flightsPerDay || 0} Flüge/Tag</p>
+          <p class="muted">
+            Airline-Anteile:
+            ${Object.entries(d.airlineWeights || {}).map(([a,w]) => a + ' ' + w).join(', ')}
+          </p>
+          <button class="btn red" onclick="deleteDest('${d.id}')">Löschen</button>
+        </div>
+      `).join('')}
+    </div>
+ 
+    <div class="space"></div>
+ 
+    <div class="card">
+      <h3>Ziel hinzufügen</h3>
+ 
+      <div class="formgrid">
+        <input id="destName" class="input" placeholder="Ziel">
+        <input id="destCount" class="input" type="number" value="2">
+        <input id="destWeights" class="input wide" placeholder="Lufthansa=60, Eurowings=40">
+ 
+        <div class="wide row">
+          ${DAYS.map(d => `
+            <label class="chip on">
+              <input type="checkbox" id="newDest_${d}" checked>
+              ${d}
+            </label>
+          `).join('')}
+        </div>
+ 
+        <button class="btn primary wide" onclick="addDest()">Speichern</button>
+      </div>
+    </div>
+  `;
+}
+ 
+function addDest(){
+  activePlan().destinations.push({
+    id:uid(),
+    name:destName.value,
+    days:DAYS.filter(d => $('newDest_' + d).checked),
+    flightsPerDay:Number(destCount.value || 1),
+    airlineWeights:parseWeights(destWeights.value)
+  });
+ 
+  save();
+}
+ 
+function deleteDest(id){
+  activePlan().destinations = activePlan().destinations.filter(d => d.id !== id);
+  save();
+}
+ 
+function renderGates(){
+  if(!isAdmin()){
+    return blocked('gates');
+  }
+ 
+  const p = activePlan();
+ 
+  setTitle('Gates & Regeln','Terminalanzeige, 1,5-Stunden-Gate-Regel und Konfliktprüfung.');
+ 
+  $('gates').innerHTML = `
+    <div class="grid cols2">
+      <div class="card">
+        <h3>Gates</h3>
+ 
+        ${p.gates.map(g => `
+          <div class="card" style="box-shadow:none;margin-bottom:8px">
+            <b>${esc(g.name)}</b>
+            Terminal ${esc(g.terminal)} · ${esc(g.type)}
+            ${g.emergencyOnly ? '· Notfall' : ''}
+ 
+            <p class="muted">
+              Erlaubt: ${esc((g.exclusiveAirlines || []).join(', ') || 'alle')}
+            </p>
+ 
+            <button class="btn red" onclick="deleteGate('${g.id}')">Löschen</button>
+          </div>
+        `).join('')}
+      </div>
+ 
+      <div class="card">
+        <h3>Gate hinzufügen</h3>
+ 
+        <div class="formgrid">
+          <input id="gateName" class="input" placeholder="A1">
+          <input id="gateTerminal" class="input" placeholder="Terminal">
+ 
+          <select id="gateType" class="select">
+            <option>Standard</option>
+            <option>Schengen</option>
+            <option>Non-Schengen</option>
+            <option>Regional</option>
+            <option>VIP</option>
+            <option>Charter</option>
+            <option>Notfall</option>
+          </select>
+ 
+          <input id="gateAir" class="input" placeholder="Airlines Komma-getrennt">
+ 
+          <label>
+            <input type="checkbox" id="gateEmergency">
+            nur Notfall
+          </label>
+ 
+          <button class="btn primary wide" onclick="addGate()">Gate speichern</button>
+        </div>
+ 
+        <div class="space"></div>
+ 
+        <h3>Globale Regeln</h3>
+ 
+        <label>
+          <input type="checkbox" ${p.rules.gateExclusive ? 'checked' : ''} onchange="activePlan().rules.gateExclusive=this.checked;save()">
+          Airline-Gate-Regeln beachten
+        </label>
+ 
+        <br>
+ 
+        <label>
+          <input type="checkbox" ${p.settings.showTerminal ? 'checked' : ''} onchange="activePlan().settings.showTerminal=this.checked;save()">
+          Terminalspalte im Live-Plan anzeigen
+        </label>
+ 
+        <label class="label">
+          <span>Gate-Anzeige Minuten vor Abflug</span>
+          <input class="input" type="number" value="${p.settings.gateRevealMinutes}" onchange="activePlan().settings.gateRevealMinutes=Number(this.value);save()">
+        </label>
+ 
+        <label class="label">
+          <span>Gate blockiert für Minuten um Flugzeit</span>
+          <input class="input" type="number" value="${p.rules.minGateBlockMinutes}" onchange="activePlan().rules.minGateBlockMinutes=Number(this.value);save()">
+        </label>
+      </div>
+    </div>
+  `;
+}
+ 
+function addGate(){
+  activePlan().gates.push({
+    id:uid(),
+    name:gateName.value,
+    terminal:gateTerminal.value,
+    type:gateType.value,
+    exclusiveAirlines:parseList(gateAir.value),
+    shared:true,
+    emergencyOnly:gateEmergency.checked
+  });
+ 
+  save();
+}
+ 
+function deleteGate(id){
+  activePlan().gates = activePlan().gates.filter(g => g.id !== id);
+  save();
+}
+ 
+function renderScenarios(){
+  if(!isAdmin()){
+    return blocked('scenarios');
+  }
+ 
+  const p = activePlan();
+ 
+  setTitle('Szenarien','Szenarien eintragen und löschen.');
+ 
+  $('scenarios').innerHTML = `
+    <div class="grid cols2">
+      <div class="card">
+        <h3>Szenario anwenden</h3>
+ 
+        <div class="formgrid">
+          <select id="scType" class="select">
+            <option value="delay">Verspätung</option>
+            <option value="cancel">Flugausfall</option>
+            <option value="gate">Gate ändern</option>
+            <option value="weather">Wetterereignis</option>
+          </select>
+ 
+          <input id="scFlight" class="input" placeholder="Flugnummer oder leer für alle">
+          <input id="scMinutes" class="input" type="number" value="15">
+          <input id="scReason" class="input" value="Gatesituation">
+ 
+          <button class="btn amber wide" onclick="applyScenario()">Anwenden</button>
+        </div>
+      </div>
+ 
+      <div class="card">
+        <h3>Aktive Ereignisse</h3>
+ 
+        ${
+          p.scenarios.length
+            ? p.scenarios.map(s => `
+                <div class="notice">
+                  <div class="row" style="justify-content:space-between">
+                    <span>${esc(s.type)} · ${esc(s.reason)} · ${esc(s.createdAt)}</span>
+                    <button class="btn red" onclick="deleteScenario('${s.id}')">Löschen</button>
+                  </div>
+                </div>
+              `).join('<div class="space"></div>')
+            : '<p class="muted">Keine Szenarien aktiv.</p>'
+        }
+      </div>
+    </div>
+  `;
+}
+ 
+function applyScenario(){
+  const p = activePlan();
+  const type = scType.value;
+  const flight = scFlight.value.toLowerCase();
+  const reason = scReason.value;
+  const min = Number(scMinutes.value || 0);
+ 
+  p.flights = p.flights.map(f => {
+    if(flight && f.flightNo.toLowerCase() !== flight){
+      return f;
+    }
+ 
+    if(type === 'cancel'){
+      return {
+        ...f,
+        status:'gestrichen',
+        reason
+      };
+    }
+ 
+    if(type === 'delay'){
+      return {
+        ...f,
+        status:'verspätet',
+        delay:min,
+        reason
+      };
+    }
+ 
+    if(type === 'gate'){
+      return {
+        ...f,
+        status:'Gate geändert',
+        gate:reason,
+        terminal:reason[0] || f.terminal,
+        reason:'Gate geändert'
+      };
+    }
+ 
+    if(type === 'weather'){
+      return {
+        ...f,
+        status:'verspätet',
+        delay:(f.delay || 0) + min,
+        reason
+      };
+    }
+ 
+    return f;
+  });
+ 
+  p.scenarios.push({
+    id:uid(),
+    type,
+    flight,
+    reason,
+    minutes:min,
+    createdAt:new Date().toLocaleString('de-DE')
+  });
+ 
+  save();
+}
+ 
+function deleteScenario(id){
+  activePlan().scenarios = activePlan().scenarios.filter(s => s.id !== id);
+  save();
+}
+ 
+function renderInfo(){
+  const p = activePlan();
+ 
+  setTitle('Infoseiten','Infoseiten anzeigen, erstellen, bearbeiten, löschen.');
+ 
+  $('info').innerHTML = `
+    <div class="grid cols3">
+      ${p.infoPages.map(pg => `
+        <div class="card">
+          <h3>${esc(pg.title)}</h3>
+ 
+          ${pg.image ? `" style="width:100%;border-radius:18px">` : ''}
+ 
+          <p>${esc(pg.text)}</p>
+          <span class="badge">${esc(pg.priority || 'normal')}</span>
+ 
+          ${
+            isAdmin()
+              ? `<div class="space"></div>
+                 <button class="btn" onclick="editInfo('${pg.id}')">Bearbeiten</button>
+                 <button class="btn red" onclick="deleteInfo('${pg.id}')">Löschen</button>`
+              : ''
+          }
+        </div>
+      `).join('')}
+    </div>
+ 
+    ${
+      isAdmin()
+        ? `
+          <div class="space"></div>
+ 
+          <div class="card">
+            <h3>Infoseite erstellen</h3>
+ 
+            <div class="formgrid">
+              <input id="infoTitle" class="input" placeholder="Titel">
+              <input id="infoImage" class="input" placeholder="Bild-URL">
+ 
+              <select id="infoPriority" class="select">
+                <option>normal</option>
+                <option>hoch</option>
+                <option>kritisch</option>
+              </select>
+ 
+              <textarea id="infoText" class="textarea wide" placeholder="Text"></textarea>
+ 
+              <button class="btn primary wide" onclick="addInfo()">Speichern</button>
+            </div>
+          </div>
+        `
+        : ''
+    }
+  `;
+}
+ 
+function addInfo(){
+  activePlan().infoPages.push({
+    id:uid(),
+    title:infoTitle.value,
+    text:infoText.value,
+    image:infoImage.value,
+    priority:infoPriority.value
+  });
+ 
+  save();
+}
+ 
+function deleteInfo(id){
+  activePlan().infoPages = activePlan().infoPages.filter(x => x.id !== id);
+ 
+  activePlan().flights.forEach(f => {
+    if(f.infoPageId === id){
+      f.infoPageId = null;
+    }
+  });
+ 
+  save();
+}
+ 
+function editInfo(id){
+  const pg = activePlan().infoPages.find(x => x.id === id);
+ 
+  const title = prompt('Titel:',pg.title);
+ 
+  if(title === null){
+    return;
+  }
+ 
+  const text = prompt('Text:',pg.text);
+ 
+  if(text === null){
+    return;
+  }
+ 
+  pg.title = title;
+  pg.text = text;
+ 
+  save();
+}
+ 
+function renderMedia(){
+  if(!isAdmin()){
+    return blocked('media');
+  }
+ 
+  setTitle('Medien / Bilder','Bild-URLs verwalten.');
+ 
+  $('media').innerHTML = `
+    <div class="card">
+      <h3>Bild hinzufügen</h3>
+ 
+      <div class="formgrid">
+        <input id="medTitle" class="input" placeholder="Titel">
+        <input id="medUrl" class="input" placeholder="Bild-URL">
+        <button class="btn primary wide" onclick="addMedia()">Speichern</button>
+      </div>
+    </div>
+ 
+    <div class="space"></div>
+ 
+    <div class="grid cols3">
+      ${state.media.map(m => `
+        <div class="card">
+          <h3>${esc(m.title)}</h3>
+          " style="width:100%;height:120px;object-fit:cover;border-radius:16px">
+          <p class="small mono">${esc(m.url)}</p>
+          <button class="btn red" onclick="deleteMedia('${m.id}')">Löschen</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+ 
+function addMedia(){
+  state.media.push({
+    id:uid(),
+    title:medTitle.value,
+    url:medUrl.value
+  });
+ 
+  save();
+}
+ 
+function deleteMedia(id){
+  state.media = state.media.filter(m => m.id !== id);
+  save();
+}
+ 
+function renderMonitor(){
+  const p = planForDay(monitorDay);
+ 
+  autoUpdateGates(p);
+ 
+  setTitle('Monitor-Modus','Live-Großanzeige, automatisch aktualisiert und Wochenplan-fähig.');
+ 
+  $('monitor').innerHTML = `
+    <div class="row">
+      <div class="tabs">
+        ${DAYS.map(d => `
+          <button class="chip ${d === monitorDay ? 'on' : ''}" onclick="monitorDay='${d}';renderMonitor()">
+            ${d}
+          </button>
+        `).join('')}
+      </div>
+ 
+      <button class="btn primary" onclick="document.documentElement.requestFullscreen?.()">Vollbild starten</button>
+    </div>
+ 
+    <div class="space"></div>
+ 
+    <div class="monitor">
+      <div class="row" style="justify-content:space-between">
+        <h2>${esc(p.airport)} · ${esc(p.name)} · Abflug · ${monitorDay}</h2>
+        <strong>${new Date().toLocaleTimeString('de-DE')}</strong>
+      </div>
+ 
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Zeit</th>
+            <th>Airline</th>
+            <th>Flug</th>
+            <th>Ziel</th>
+            <th>Gate</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+ 
+        <tbody>
+          ${
+            dayFlights(p,monitorDay,monitorDay === todayDay() ? false : true)
+              .map(f => `
+                <tr>
+                  <td style="font-size:24px"><b>${f.time}</b></td>
+                  <td>${esc(f.airline)}</td>
+                  <td>${esc(f.flightNo)}</td>
+                  <td><b>${esc(f.destination)}</b></td>
+                  <td>${esc(gateText(p,f,monitorDay))}</td>
+                  <td><span class="status ${statusClass(f.status)}">${esc(f.status)}</span></td>
+                </tr>
+              `)
+              .join('')
+          }
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+ 
+function renderSettings(){
+  if(!isAdmin()){
+    return blocked('settings');
+  }
+ 
+  setTitle('Einstellungen','Passwort, Anmeldung und Sicherung.');
+ 
+  $('settings').innerHTML = `
+    <div class="grid cols2">
+      <div class="card">
+        <h3>Passwort ändern</h3>
+ 
+        <div class="formgrid">
+          <input id="oldPw" class="input" type="password" placeholder="Altes Passwort oder 1234">
+          <input id="newPw" class="input" type="password" placeholder="Neues Passwort">
+          <input id="newPw2" class="input" type="password" placeholder="Wiederholen">
+          <button class="btn primary wide" onclick="changePassword()">Passwort ändern</button>
+        </div>
+ 
+        <p class="small muted">
+          Notfallcode: 1234. Für echte öffentliche Websites wäre ein fester Code unsicher.
+        </p>
+      </div>
+ 
+      <div class="card">
+        <h3>System</h3>
+ 
+        <label>
+          <input type="checkbox" ${localStorage.getItem(LS + '_remember') === 'yes' ? 'checked' : ''} onchange="localStorage.setItem(LS + '_remember',this.checked ? 'yes' : 'no');renderAll()">
+          Auf diesem Gerät angemeldet bleiben
+        </label>
+ 
+        <div class="space"></div>
+ 
+        <button class="btn" onclick="downloadFile('airport-backup.json',JSON.stringify(state,null,2))">
+          Alles sichern
+        </button>
+ 
+        <button class="btn red" onclick="if(confirm('Demo-Daten zurücksetzen?')){localStorage.removeItem(LS);location.reload()}">
+          Zurücksetzen
+        </button>
+      </div>
+    </div>
+  `;
+}
+ 
+function changePassword(){
+  if(oldPw.value !== state.password && oldPw.value !== state.recoveryCode){
+    return alert('Altes Passwort oder Notfallcode falsch.');
+  }
+ 
+  if(!newPw.value || newPw.value !== newPw2.value){
+    return alert('Neue Passwörter stimmen nicht überein.');
+  }
+ 
+  state.password = newPw.value;
+ 
+  save();
+  alert('Passwort geändert.');
+}
+ 
+function blocked(id){
+  $(id).innerHTML = `
+    <div class="danger">
+      <b>Nur nach Login.</b><br>
+      Diese Seite ist geschützt.
+    </div>
+  `;
+}
+ 
+function printFlightPDF(fid,pid){
+  const p = planById(pid) || activePlan();
+  const f = p.flights.find(x => x.id === fid);
+  const pg = p.infoPages.find(x => x.id === f.infoPageId);
+ 
+  printWindow(
+    f.flightNo,
+    `
+    <h1>${esc(f.flightNo)} · ${esc(f.destination)}</h1>
+ 
+    <div class="box">
+      <p><b>Zeit:</b> ${esc(f.time)}</p>
+      <p><b>Airline:</b> ${esc(f.airline)}</p>
+      <p><b>Terminal/Gate:</b> ${esc(f.terminal || '')} / ${esc(f.gate)}</p>
+      <p><b>Status:</b> ${esc(f.status)}</p>
+      <p><b>Schalter:</b> ${esc(f.counter || '')}</p>
+ 
+      ${(f.flightInfoItems || []).map(it => `
+        <p><b>${esc(it.label)}:</b> ${esc(it.value)}</p>
+      `).join('')}
+    </div>
+ 
+    <h2>${esc(pg?.title || 'Infoseite')}</h2>
+    <p>${esc(pg?.text || '')}</p>
+    `
+  );
+}
+ 
+function printLivePDF(){
+  const p = planForDay(liveDay);
+ 
+  printWindow(
+    'Live-Plan',
+    `
+    <h1>${esc(p.name)} · ${liveDay}</h1>
+ 
+    <table>
+      <tr>
+        <th>Zeit</th>
+        <th>Airline</th>
+        <th>Flug</th>
+        <th>Ziel</th>
+        <th>Gate</th>
+        <th>Status</th>
+      </tr>
+ 
+      ${dayFlights(p,liveDay,true).map(f => `
+        <tr>
+          <td>${esc(f.time)}</td>
+          <td>${esc(f.airline)}</td>
+          <td>${esc(f.flightNo)}</td>
+          <td>${esc(f.destination)}</td>
+          <td>${esc(f.gate)}</td>
+          <td>${esc(f.status)}</td>
+        </tr>
+      `).join('')}
+    </table>
+    `
+  );
+}
+ 
+function printPlanPDF(p = activePlan()){
+  const rows = DAYS.map(d =>
+    dayFlights(p,d,true).map(f => `
+      <tr>
+        <td>${d}</td>
+        <td>${esc(f.time)}</td>
+        <td>${esc(f.airline)}</td>
+        <td>${esc(f.flightNo)}</td>
+        <td>${esc(f.destination)}</td>
+        <td>${esc(f.gate)}</td>
+        <td>${esc(f.status)}</td>
+      </tr>
+    `).join('')
+  ).join('');
+ 
+  printWindow(
+    p.name,
+    `
+    <h1>${esc(p.name)}</h1>
+    <p>${esc(p.airport)}</p>
+ 
+    <table>
+      <tr>
+        <th>Tag</th>
+        <th>Zeit</th>
+        <th>Airline</th>
+        <th>Flug</th>
+        <th>Ziel</th>
+        <th>Gate</th>
+        <th>Status</th>
+      </tr>
+ 
+      ${rows}
+    </table>
+    `
+  );
+}
+ 
+$('loginBtn').onclick = () => openModal(
+  'Login',
+  `
+  <div class="formgrid">
+    <input id="loginPw" class="input" type="password" placeholder="Passwort">
+ 
+    <label class="wide">
+      <input type="checkbox" id="rememberLogin">
+      Angemeldet bleiben
+    </label>
+ 
+    <button class="btn primary wide" onclick="doLogin()">Einloggen</button>
+ 
+    <div class="notice wide">
+      Standardpasswort: <b>admin</b>. Notfallcode: <b>1234</b>.
+    </div>
+  </div>
+  `
+);
+ 
+$('logoutBtn').onclick = () => {
+  session.loggedIn = false;
+  localStorage.removeItem(LS + '_remember');
+  renderAll();
+  show('home');
+};
+ 
+function doLogin(){
+  if(loginPw.value === state.password || loginPw.value === state.recoveryCode){
+    session.loggedIn = true;
+ 
+    if(rememberLogin.checked){
+      localStorage.setItem(LS + '_remember','yes');
+    }
+ 
+    closeModal();
+    renderAll();
+  }else{
+    alert('Passwort falsch.');
+  }
+}
+ 
+load();
+ 
+setInterval(() => {
+  $('clockBadge').textContent = new Date().toLocaleTimeString('de-DE');
+ 
+  if($('live').classList.contains('active')){
+    renderLive();
+  }
+ 
+  if($('monitor').classList.contains('active')){
+    renderMonitor();
+  }
+},1000);
+ 
+setInterval(() => {
+  if($('live').classList.contains('active')){
+    renderLive();
+  }
+ 
+  if($('monitor').classList.contains('active')){
+    renderMonitor();
+  }
+},60000);
+ 
+renderAll();
+show('home');
+</script>
+</body>
+</html>
+
